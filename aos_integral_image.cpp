@@ -1,6 +1,9 @@
 #include "aos_integral_image.h"
+#include "aos_integral_image_cuda.cuh"
 
-std::vector<Pixel> from_STB_to_AoS_sequential(const STBImage &stb){
+#include <iostream>
+
+std::vector<Pixel> from_STB_to_AoS_seq(const STBImage &stb){
     int numPixels = stb.width * stb.height;
     std::vector<Pixel> aos(numPixels);
     for(int p=0; p<numPixels; p++) {
@@ -12,7 +15,7 @@ std::vector<Pixel> from_STB_to_AoS_sequential(const STBImage &stb){
     return aos;
 }
 
-std::vector<PixelIntegral> compute_AoS_integral_image_sequential(const std::vector<Pixel> &input_img, int width,
+std::vector<PixelIntegral> compute_AoS_integral_image_seq(const std::vector<Pixel> &input_img, int width,
                                                                  int height){
     std::vector<PixelIntegral> integral_img(width*height);
 
@@ -45,4 +48,57 @@ std::vector<PixelIntegral> compute_AoS_integral_image_sequential(const std::vect
             }
         }
     return integral_img;
+}
+
+void process_AoS_image_seq(const std::string& inputPath){
+    STBImage img;
+    bool isRead = img.loadImage(inputPath);
+    if (!isRead) {
+        std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
+        return;
+    }
+    std::cout << "Image "<< inputPath << " loaded for AoS sequential calculation" << std::endl;
+
+    auto aos_img = from_STB_to_AoS_seq(img);
+    auto aos_integral_img = compute_AoS_integral_image_seq(aos_img, img.width, img.height);
+}
+
+void process_AoS_image_par(const std::string& inputPath){
+    STBImage img;
+    bool isRead = img.loadImage(inputPath);
+    if (!isRead) {
+        std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
+        return;
+    }
+    std::cout << "Image "<< inputPath << " loaded for AoS parallel calculation" << std::endl;
+
+    auto integral_img = compute_AoS_integral_image_par(img);
+}
+
+void aos_test(const std::string& inputPath){
+    STBImage img;
+    bool isRead = img.loadImage(inputPath);
+    if (!isRead) {
+        std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
+        return;
+    }
+    std::cout << "Image "<< inputPath << " loaded for AoS test" << std::endl;
+
+    auto aos_img = from_STB_to_AoS_seq(img);
+    auto aos_integral_img_seq = compute_AoS_integral_image_seq(aos_img, img.width, img.height);
+
+    auto aos_integral_img_par = compute_AoS_integral_image_par(img);
+
+    bool is_equal = (aos_integral_img_seq.size() == aos_integral_img_par.size()) &&
+                    std::equal(
+                        aos_integral_img_seq.begin(),
+                        aos_integral_img_seq.end(),
+                        aos_integral_img_par.begin(),
+                        [](const PixelIntegral& a, const PixelIntegral& b) {
+                            return a.r == b.r && a.g == b.g && a.b == b.b;
+                        }
+                    );
+
+    std::cout << std::boolalpha << is_equal << std::endl;
+
 }
