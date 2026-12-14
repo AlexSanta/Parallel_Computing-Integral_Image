@@ -1,6 +1,8 @@
 #ifndef STBIMAGE_H
 #define STBIMAGE_H
 
+#pragma once
+
 #include <string>
 #include <cstdint>
 
