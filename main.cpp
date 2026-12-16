@@ -11,8 +11,17 @@ int main() {
 
     for (const auto &imgName:imgNames)
     {
-        aos_test(inputFolder+"/"+imgName+imgExt);
-        soa_test(inputFolder+"/"+imgName+imgExt);
+        process_AoS_image_seq(inputFolder+"/"+imgName+imgExt);
+        std::cout<<std::endl;
+
+        process_AoS_image_par(inputFolder+"/"+imgName+imgExt);
+        std::cout<<std::endl;
+
+        process_SoA_image_seq(inputFolder+"/"+imgName+imgExt);
+        std::cout<<std::endl;
+
+        process_SoA_image_par(inputFolder+"/"+imgName+imgExt);
+        std::cout<<std::endl;
     }
 
     return 0;
