@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include "aos_integral_image.h"
+#include "soa_integral_image.h"
 
 int main() {
     const std::string inputFolder = "./Input";
@@ -11,6 +12,7 @@ int main() {
     for (const auto &imgName:imgNames)
     {
         aos_test(inputFolder+"/"+imgName+imgExt);
+        soa_test(inputFolder+"/"+imgName+imgExt);
     }
 
     return 0;
