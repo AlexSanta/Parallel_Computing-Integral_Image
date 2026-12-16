@@ -65,10 +65,16 @@ void process_SoA_image_seq(const std::string& inputPath){
         std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
         return;
     }
-    std::cout << "Image "<< inputPath << " loaded for SoA sequential calculation" << std::endl;
+    std::cout << "Image "<< inputPath << " loaded for SoA sequential computation" << std::endl;
 
+    clock_t before = clock();
     auto soa_img = from_STB_to_SoA_seq(img);
     auto soa_integral_img = compute_SoA_integral_image_seq(soa_img, img.width, img.height);
+    clock_t after = clock();
+
+    double secs = (after - before) / (double) CLOCKS_PER_SEC;
+    double milliSecs = secs * 1000;
+    std::cout << "Computation done. Execution time: " << milliSecs <<" ms" <<std::endl;
 }
 
 void process_SoA_image_par(const std::string& inputPath){
@@ -78,9 +84,15 @@ void process_SoA_image_par(const std::string& inputPath){
         std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
         return;
     }
-    std::cout << "Image "<< inputPath << " loaded for SoA parallel calculation" << std::endl;
+    std::cout << "Image "<< inputPath << " loaded for SoA parallel computation" << std::endl;
 
+    clock_t before = clock();
     auto soa_integral_img = compute_SoA_integral_image_par(img);
+    clock_t after = clock();
+
+    double secs = (after - before) / (double) CLOCKS_PER_SEC;
+    double milliSecs = secs * 1000;
+    std::cout << "Computation done. Execution time: " << milliSecs <<" ms" <<std::endl;
 }
 
 void soa_test(const std::string& inputPath) {

@@ -2,6 +2,7 @@
 #include "aos_integral_image_cuda.cuh"
 
 #include <iostream>
+#include <time.h>
 
 std::vector<Pixel> from_STB_to_AoS_seq(const STBImage &stb){
     int numPixels = stb.width * stb.height;
@@ -57,10 +58,16 @@ void process_AoS_image_seq(const std::string& inputPath){
         std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
         return;
     }
-    std::cout << "Image "<< inputPath << " loaded for AoS sequential calculation" << std::endl;
+    std::cout << "Image "<< inputPath << " loaded for AoS sequential computation" << std::endl;
 
+    clock_t before = clock();
     auto aos_img = from_STB_to_AoS_seq(img);
     auto aos_integral_img = compute_AoS_integral_image_seq(aos_img, img.width, img.height);
+    clock_t after = clock();
+
+    double secs = (after - before) / (double) CLOCKS_PER_SEC;
+    double milliSecs = secs * 1000;
+    std::cout << "Computation done. Execution time: " << milliSecs <<" ms" <<std::endl;
 }
 
 void process_AoS_image_par(const std::string& inputPath){
@@ -70,9 +77,15 @@ void process_AoS_image_par(const std::string& inputPath){
         std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
         return;
     }
-    std::cout << "Image "<< inputPath << " loaded for AoS parallel calculation" << std::endl;
+    std::cout << "Image "<< inputPath << " loaded for AoS parallel computation" << std::endl;
 
+    clock_t before = clock();
     auto integral_img = compute_AoS_integral_image_par(img);
+    clock_t after = clock();
+
+    double secs = (after - before) / (double) CLOCKS_PER_SEC;
+    double milliSecs = secs * 1000;
+    std::cout << "Computation done. Execution time: " << milliSecs <<" ms" <<std::endl;
 }
 
 void aos_test(const std::string& inputPath){
