@@ -1,6 +1,9 @@
 #include "soa_integral_image.h"
+#include "soa_integral_image_cuda.cuh"
 
-Image from_STB_to_SoA_sequential(const STBImage &stb){
+#include <iostream>
+
+Image from_STB_to_SoA_seq(const STBImage &stb){
     int numPixels = stb.width * stb.height;
     Image soa;
     soa.r.resize(numPixels);
@@ -17,7 +20,7 @@ Image from_STB_to_SoA_sequential(const STBImage &stb){
     return soa;
 }
 
-ImageIntegral compute_SoA_integral_image_sequential(const Image &input_img, int width, int height){
+ImageIntegral compute_SoA_integral_image_seq(const Image &input_img, int width, int height){
     int numPixels = width * height;
     ImageIntegral integral_img;
     integral_img.r.resize(numPixels);
@@ -53,4 +56,54 @@ ImageIntegral compute_SoA_integral_image_sequential(const Image &input_img, int 
             }
         }
     return integral_img;
+}
+
+void process_SoA_image_seq(const std::string& inputPath){
+    STBImage img;
+    bool isRead = img.loadImage(inputPath);
+    if (!isRead) {
+        std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
+        return;
+    }
+    std::cout << "Image "<< inputPath << " loaded for SoA sequential calculation" << std::endl;
+
+    auto soa_img = from_STB_to_SoA_seq(img);
+    auto soa_integral_img = compute_SoA_integral_image_seq(soa_img, img.width, img.height);
+}
+
+void process_SoA_image_par(const std::string& inputPath){
+    STBImage img;
+    bool isRead = img.loadImage(inputPath);
+    if (!isRead) {
+        std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
+        return;
+    }
+    std::cout << "Image "<< inputPath << " loaded for SoA parallel calculation" << std::endl;
+
+    auto soa_integral_img = compute_SoA_integral_image_par(img);
+}
+
+void soa_test(const std::string& inputPath) {
+    STBImage img;
+    bool isRead = img.loadImage(inputPath);
+    if (!isRead) {
+        std::cerr << "ERROR: Failed to load image: " << inputPath << std::endl;
+        return;
+    }
+    std::cout << "Image " << inputPath << " loaded for SoA test" << std::endl;
+
+    auto soa_img = from_STB_to_SoA_seq(img);
+    auto soa_integral_img_seq = compute_SoA_integral_image_seq(soa_img, img.width, img.height);
+
+    auto soa_integral_img_par = compute_SoA_integral_image_par(img);
+
+    bool is_equal =
+        (soa_integral_img_seq.r.size() == soa_integral_img_par.r.size()) &&
+        (soa_integral_img_seq.g.size() == soa_integral_img_par.g.size()) &&
+        (soa_integral_img_seq.b.size() == soa_integral_img_par.b.size()) &&
+        std::equal(soa_integral_img_seq.r.begin(), soa_integral_img_seq.r.end(), soa_integral_img_par.r.begin()) &&
+        std::equal(soa_integral_img_seq.g.begin(), soa_integral_img_seq.g.end(), soa_integral_img_par.g.begin()) &&
+        std::equal(soa_integral_img_seq.b.begin(), soa_integral_img_seq.b.end(), soa_integral_img_par.b.begin());
+
+    std::cout << std::boolalpha << is_equal << std::endl;
 }
